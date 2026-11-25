@@ -31,6 +31,9 @@ const en = {
   resultsFor: "Results for", didYouMean: "Did you mean", people: "People", nothingFound: "Nothing matched.",
   lightsDown: "The lights are going down…", enjoy: "Please enjoy the film", skipIntro: "Skip intro", nextEpisode: "Next episode",
   liveNow: "Live · Opening night", back: "Back", subtitles: "Subtitles", subsOff: "Off",
+  play: "Play", pause: "Pause", mute: "Mute", unmute: "Unmute", volume: "Volume", audio: "Audio",
+  fullscreen: "Full screen", exitFullscreen: "Exit full screen", back10: "Back 10 seconds", forward10: "Forward 10 seconds",
+  seek: "Seek", liveNoSeek: "Live: everyone watches together",
   yourTickets: "Your tickets", noTickets: "No tickets yet.", giftsToShare: "Tickets to gift", redeem: "Redeem",
   giftCode: "Got a gift code?", validFor: "Valid", screens: "Screens", paidL: "Paid", booking: "Booking", anyTime: "Any time",
   showAtCinema: "Show at the cinema & for snack pickup",
@@ -39,7 +42,8 @@ const en = {
 
 export type Key = keyof typeof en;
 
-const lus: Record<Key, string> = {
+// Keys missing here fall back to English (see translator).
+const lus: Partial<Record<Key, string>> = {
   ...en,
   navHome: "In", navOpening: "Chhuah Ṭanna Zan", navCinema: "Cinema-ah", navSnacks: "Snacks", navBoxOffice: "Box Office",
   myTickets: "Ka Ticket", signIn: "Lut rawh", signUp: "Account siam rawh", signOut: "Chhuak rawh", search: "Zawng rawh",
@@ -67,10 +71,10 @@ const lus: Record<Key, string> = {
   yourTickets: "I ticket-te", noTickets: "Ticket i la nei lo.", giftsToShare: "Pek tur ticket", redeem: "Lak rawh", giftCode: "Gift code i nei em?",
 };
 
-const DICTS: Record<Lang, Record<Key, string>> = { en, lus };
+const DICTS: Record<Lang, Partial<Record<Key, string>>> = { en, lus };
 
 export function translator(lang: Lang) {
-  return (key: Key) => DICTS[lang][key];
+  return (key: Key) => DICTS[lang][key] ?? en[key];
 }
 
 export const parseLang = (v: string | undefined): Lang => (v === "lus" ? "lus" : "en");

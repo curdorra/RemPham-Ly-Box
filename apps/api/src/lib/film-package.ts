@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { config } from "../config.js";
 import { decryptSegment, filmKey, keyInfo } from "./film-keys.js";
 import { deleteFilmFile, listFilmFiles, readFilmFile, writeFilmFile } from "./film-store.js";
+import { isSprite, spriteName, thumbFilter, thumbsVtt } from "./thumbnails.js";
 import { type FilmPackage, type SubtitleInput, listedSubtitles, playlistDuration, startPtsFromTs, subtitleFiles, withSubtitles } from "./subtitles.js";
 
 /**
@@ -30,7 +31,8 @@ export const ffmpegPath = (): string => process.env.FFMPEG_PATH || createRequire
  * cached as immutable, so a replaced film must never reuse an old name.
  */
 export function ffmpegArgs(input: string, outDir: string, tag: string, keyInfoFile?: string): string[] {
-  const filter = LADDER.map((l, i) => `[v:0]scale=-2:${l.h}[v${i}]`).join(";");
+  // The ladder, plus scrubber-thumbnail sprites from the same decode (see thumbnails.ts).
+  const filter = [...LADDER.map((l, i) => `[v:0]scale=-2:${l.h}[v${i}]`), thumbFilter()].join(";");
   const args = ["-hide_banner", "-y", "-i", input, "-filter_complex", filter];
   LADDER.forEach((l, i) => args.push("-map", `[v${i}]`, `-c:v:${i}`, "libx264", `-b:v:${i}`, l.v, "-map", "a:0", `-c:a:${i}`, "aac", `-b:a:${i}`, l.a));
   args.push(
@@ -41,6 +43,8 @@ export function ffmpegArgs(input: string, outDir: string, tag: string, keyInfoFi
     "-master_pl_name", "master.m3u8",
     "-var_stream_map", LADDER.map((l, i) => `v:${i},a:${i},name:${l.name}`).join(" "),
     join(outDir, "v%v.m3u8"),
+    // Second output: the sprites ("%d" is ffmpeg's frame counter).
+    "-map", "[thumbs]", "-fps_mode", "passthrough", "-c:v", "mjpeg", "-q:v", "5", "-f", "image2", "-start_number", "0", join(outDir, spriteName(tag, "%d")),
   );
   return args;
 }
@@ -102,13 +106,17 @@ export async function packageFilm({ slug, input, subtitles = [], onProgress }: P
     const subInputs = [...subs].map(([lang, text]) => ({ lang, text }));
 
     await writeFilmFile(slug, "package.json", JSON.stringify(pkg));
+    // Thumbnails go up before the master, like everything the master points players to.
+    const sprites = files.filter(isSprite).sort((a, b) => spriteIndex(a) - spriteIndex(b));
+    for (const f of sprites) await writeFilmFile(slug, f, await readFile(join(out, f)));
+    if (sprites.length) await writeFilmFile(slug, "thumbs.vtt", thumbsVtt(pkg.durationSec, sprites));
     for (const [f, body] of Object.entries(subtitleFiles(subInputs, pkg.durationSec, pkg.startPts))) await writeFilmFile(slug, f, body);
     for (const f of files.filter((f) => f.endsWith(".m3u8") && f !== "master.m3u8")) await writeFilmFile(slug, f, await readFile(join(out, f)));
     const master = await readFile(join(out, "master.m3u8"), "utf8");
     await writeFilmFile(slug, "master.m3u8", subInputs.length ? withSubtitles(master, subInputs.map((s) => s.lang)) : master);
 
     for (const f of await listFilmFiles(slug)) {
-      if (f.endsWith(".ts") && !f.startsWith(`${tag}_`)) await deleteFilmFile(slug, f);
+      if ((f.endsWith(".ts") && !f.startsWith(`${tag}_`)) || (isSprite(f) && !f.startsWith(`thumbs_${tag}_`))) await deleteFilmFile(slug, f);
     }
     return pkg;
   } finally {
@@ -116,6 +124,8 @@ export async function packageFilm({ slug, input, subtitles = [], onProgress }: P
     await rm(keyDir, { recursive: true, force: true });
   }
 }
+
+const spriteIndex = (f: string) => Number(f.slice(f.lastIndexOf("_") + 1, -".jpg".length));
 
 /** Segment files safe to upload: all of them once ffmpeg is done, otherwise all but each quality's newest. */
 export function finishedSegments(files: string[], all: boolean): string[] {

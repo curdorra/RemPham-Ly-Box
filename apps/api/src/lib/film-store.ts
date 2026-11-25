@@ -10,7 +10,15 @@ import { LOCAL_UPLOAD_DIR, r2Client, r2Ready } from "./media.js";
  * `uploads/films/…` on disk (dev and tests only).
  */
 const contentType = (f: string) =>
-  f.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : f.endsWith(".vtt") ? "text/vtt" : f.endsWith(".json") ? "application/json" : "video/mp2t";
+  f.endsWith(".m3u8")
+    ? "application/vnd.apple.mpegurl"
+    : f.endsWith(".vtt")
+      ? "text/vtt"
+      : f.endsWith(".json")
+        ? "application/json"
+        : f.endsWith(".jpg")
+          ? "image/jpeg"
+          : "video/mp2t";
 
 const keyOf = (slug: string, file: string) => `films/${slug}/${file}`;
 
@@ -48,7 +56,7 @@ export async function writeFilmFile(slug: string, file: string, body: string | B
         Body: body,
         ContentType: contentType(file),
         // Segment names are new on every conversion; playlists and subtitles get replaced.
-        CacheControl: file.endsWith(".ts") ? "public, max-age=31536000, immutable" : "public, max-age=60",
+        CacheControl: file.endsWith(".ts") || file.endsWith(".jpg") ? "public, max-age=31536000, immutable" : "public, max-age=60",
       }),
     );
     return;

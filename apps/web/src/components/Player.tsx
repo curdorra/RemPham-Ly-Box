@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlaybackInfo } from "@ott/shared";
 import { api, ClientApiError } from "@/lib/api-client";
 import { getDeviceId } from "@/lib/device";
+import { type Thumb, loadThumbnails } from "@/lib/thumbnails";
 import { useT } from "./LangProvider";
+import { PlayerControls, type TrackOption } from "./PlayerControls";
 
 const PROGRESS_INTERVAL_MS = 10_000;
 /** Keeps this device's screen claimed; the API frees screens silent for ~90s. */
@@ -18,9 +20,35 @@ const LIVE_DRIFT_SEC = 5;
 const LIGHTS_MS = 2600;
 /** The viewer's subtitle language ("off" or a code like "en"), kept across films. */
 const SUBS_KEY = "rlb_subs";
+/** The viewer's audio language, kept across films that have more than one. */
+const AUDIO_KEY = "rlb_audio";
 
 type SubTrack = { lang: string; label: string };
+type AudioTrackOption = TrackOption & { lang: string };
+/** Safari's native HLS exposes audio renditions here (not in TypeScript's DOM types). */
+type NativeAudioTracks = ArrayLike<{ id: string; label: string; language: string; enabled: boolean }> & EventTarget;
 const isSubTrack = (t: TextTrack) => t.kind === "subtitles" || t.kind === "captions";
+
+/** A track's name, or its language ("lus" → "Mizo") when the name is generic like ffmpeg's "audio_1". */
+function trackLabel(name: string | undefined, lang: string | undefined, i: number): string {
+  if (name && !/^(audio|track|stream)[ _-]?\d*$/i.test(name)) return name;
+  if (lang) {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "language" }).of(lang) ?? lang;
+    } catch {
+      return lang;
+    }
+  }
+  return name || `Track ${i + 1}`;
+}
+
+const savedAudio = () => {
+  try {
+    return localStorage.getItem(AUDIO_KEY);
+  } catch {
+    return null;
+  }
+};
 
 type State =
   | { kind: "loading" }
@@ -29,6 +57,8 @@ type State =
 
 export function Player({ titleId, episodeId }: { titleId: string; episodeId?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const hlsRef = useRef<Hls | null>(null);
   // Last known playhead; read on unmount, when the <video> may already be torn down.
   const positionRef = useRef<{ positionSec: number; durationSec: number } | null>(null);
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -37,6 +67,9 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
   const [now, setNow] = useState(0);
   const [subTracks, setSubTracks] = useState<SubTrack[]>([]);
   const [subLang, setSubLang] = useState("off");
+  const [audioTracks, setAudioTracks] = useState<AudioTrackOption[]>([]);
+  const [audioTrack, setAudioTrack] = useState("");
+  const [thumbnails, setThumbnails] = useState<Thumb[] | null>(null);
   const router = useRouter();
   const t = useT();
 
@@ -101,9 +134,19 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
 
     if (Hls.isSupported()) {
       const hls = new Hls({ capLevelToPlayerSize: true });
+      hlsRef.current = hls;
       hls.loadSource(info.manifestUrl);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, start);
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, (_e, data) => {
+        const tracks = data.audioTracks.map((a, i) => ({ id: String(i), lang: a.lang ?? "", label: trackLabel(a.name, a.lang, i) }));
+        setAudioTracks(tracks);
+        const saved = savedAudio();
+        const match = saved ? tracks.find((a) => a.lang === saved) : undefined;
+        if (match && Number(match.id) !== hls.audioTrack) hls.audioTrack = Number(match.id);
+        setAudioTrack(String(hls.audioTrack));
+      });
+      hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, (_e, data) => setAudioTrack(String(data.id)));
       hls.on(Hls.Events.ERROR, (_e, data) => {
         if (!data.fatal) return;
         // The film key is only handed out while this screen is in use (see /playback/key).
@@ -113,12 +156,26 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
           setState({ kind: "error", code: "stream_error", message: "The stream could not be played." });
         }
       });
-      return () => hls.destroy();
+      return () => {
+        hls.destroy();
+        hlsRef.current = null;
+      };
     }
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = info.manifestUrl;
       video.addEventListener("loadedmetadata", start, { once: true });
+      const list = (video as HTMLVideoElement & { audioTracks?: NativeAudioTracks }).audioTracks;
+      const syncAudio = () => {
+        if (!list) return;
+        const tracks = Array.from(list);
+        setAudioTracks(tracks.map((a, i) => ({ id: String(i), lang: a.language, label: trackLabel(a.label, a.language, i) })));
+        setAudioTrack(String(Math.max(0, tracks.findIndex((a) => a.enabled))));
+      };
+      list?.addEventListener("addtrack", syncAudio);
+      list?.addEventListener("change", syncAudio);
       return () => {
+        list?.removeEventListener("addtrack", syncAudio);
+        list?.removeEventListener("change", syncAudio);
         video.removeAttribute("src");
         video.load();
       };
@@ -133,7 +190,8 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
     try {
       setSubLang(localStorage.getItem(SUBS_KEY) ?? "off");
     } catch {}
-    const sync = () => setSubTracks([...list].filter(isSubTrack).map((t) => ({ lang: t.language, label: t.label || t.language })));
+    // One entry per language: some streams carry both "subtitles" and "captions" in the same one.
+    const sync = () => setSubTracks([...new Map([...list].filter(isSubTrack).map((t) => [t.language, { lang: t.language, label: t.label || t.language }] as const)).values()]);
     sync();
     list.addEventListener("addtrack", sync);
     list.addEventListener("removetrack", sync);
@@ -147,7 +205,14 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
   useEffect(() => {
     const list = videoRef.current?.textTracks;
     if (!list) return;
-    for (const t of list) if (isSubTrack(t)) t.mode = t.language === subLang ? "showing" : "disabled";
+    // Show only the first track in the chosen language, so lines aren't drawn twice.
+    let shown = false;
+    for (const t of list) {
+      if (!isSubTrack(t)) continue;
+      const show: boolean = !shown && t.language === subLang;
+      t.mode = show ? "showing" : "disabled";
+      shown ||= show;
+    }
   }, [subLang, subTracks]);
 
   const pickSubs = (lang: string) => {
@@ -156,6 +221,32 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
       localStorage.setItem(SUBS_KEY, lang);
     } catch {}
   };
+
+  const pickAudio = (id: string) => {
+    const i = Number(id);
+    const hls = hlsRef.current;
+    if (hls) hls.audioTrack = i;
+    else {
+      const list = (videoRef.current as (HTMLVideoElement & { audioTracks?: NativeAudioTracks }) | null)?.audioTracks;
+      if (list) for (let j = 0; j < list.length; j++) list[j].enabled = j === i;
+    }
+    setAudioTrack(id);
+    const lang = audioTracks.find((a) => a.id === id)?.lang;
+    try {
+      if (lang) localStorage.setItem(AUDIO_KEY, lang);
+    } catch {}
+  };
+
+  // Scrubber previews, when the film was packaged with them.
+  useEffect(() => {
+    setThumbnails(null);
+    if (!info || info.live) return;
+    let cancelled = false;
+    void loadThumbnails(info.manifestUrl).then((t) => !cancelled && setThumbnails(t));
+    return () => {
+      cancelled = true;
+    };
+  }, [info]);
 
   // Where everyone else in the hall is right now.
   const livePosition = useCallback(
@@ -233,11 +324,10 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
     : "";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
+    <div ref={frameRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black">
       {info && (
         <video
           ref={videoRef}
-          controls
           playsInline
           className="h-full w-full"
           onTimeUpdate={(e) => {
@@ -261,24 +351,23 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
         />
       )}
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-4 bg-gradient-to-b from-[rgba(20,25,27,.75)] to-transparent p-4 sm:px-8">
-        <button onClick={() => router.back()} className="icon-btn btn-ghost pointer-events-auto h-10 w-10 text-xl" aria-label={t("back")}>
-          ‹
-        </button>
-        <p className="min-w-0 truncate font-serif text-[20px]">{heading}</p>
-        <div className="ml-auto flex items-center gap-3">
-          {info?.live && <span className="chip chip-ox"><span className="live-dot" />{t("liveNow")}</span>}
-          {subTracks.length > 0 && (
-            <div className="seg pointer-events-auto" role="group" aria-label={t("subtitles")}>
-              {[{ lang: "off", label: t("subsOff") }, ...subTracks].map((s) => (
-                <button key={s.lang} aria-pressed={subLang === s.lang} onClick={() => pickSubs(s.lang)}>
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      {info && (
+        <PlayerControls
+          videoRef={videoRef}
+          frameRef={frameRef}
+          heading={heading}
+          onBack={() => router.back()}
+          live={!!info.live}
+          hidden={lights || state.kind !== "ready"}
+          subtitles={subTracks.map((s) => ({ id: s.lang, label: s.label }))}
+          subtitle={subLang}
+          onSubtitle={pickSubs}
+          audio={audioTracks}
+          audioTrack={audioTrack}
+          onAudio={pickAudio}
+          thumbnails={thumbnails}
+        />
+      )}
 
       {/* Skip intro / next episode */}
       {info && !info.live && info.markers.introEndSec !== null && now >= (info.markers.introStartSec ?? 0) && now < info.markers.introEndSec && (
@@ -286,13 +375,13 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
           onClick={() => {
             if (videoRef.current && info.markers.introEndSec !== null) videoRef.current.currentTime = info.markers.introEndSec;
           }}
-          className="btn btn-ghost absolute right-8 bottom-28 z-10"
+          className="btn btn-ghost absolute right-4 bottom-36 z-10 sm:right-8"
         >
           {t("skipIntro")} ⏭
         </button>
       )}
       {info?.nextEpisodeId && info.markers.creditsStartSec !== null && now >= info.markers.creditsStartSec && !ended && (
-        <Link href={`/watch/${titleId}?episode=${info.nextEpisodeId}`} replace className="btn btn-ivory absolute right-8 bottom-28 z-10">
+        <Link href={`/watch/${titleId}?episode=${info.nextEpisodeId}`} replace className="btn btn-ivory absolute right-4 bottom-36 z-10 sm:right-8">
           {t("nextEpisode")} ▶
         </Link>
       )}
@@ -334,7 +423,7 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
         <Link
           href={`/watch/${titleId}?episode=${info.nextEpisodeId}`}
           replace
-          className="btn btn-ivory absolute right-8 bottom-24"
+          className="btn btn-ivory absolute right-4 bottom-36 z-10 sm:right-8"
         >
           {t("nextEpisode")} ▶
         </Link>

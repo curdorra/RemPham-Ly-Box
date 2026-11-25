@@ -89,6 +89,11 @@ describe("film video uploads", () => {
     // Encrypted (vitest sets CONTENT_KEY_SECRET), and the key itself never goes up.
     expect(readFileSync(join(f.dir, "v360p.m3u8"), "utf8")).toMatch(/#EXT-X-KEY:METHOD=AES-128,URI="rpl-key:film",IV=0x/);
     expect(readdirSync(f.dir).some((n) => n.endsWith(".key") || n === "keyinfo")).toBe(false);
+    // Scrubber thumbnails: one sprite for a 3s clip, mapped by thumbs.vtt.
+    const sprites = readdirSync(f.dir).filter((n) => /^thumbs_.+\.jpg$/.test(n));
+    expect(sprites).toHaveLength(1);
+    expect(readFileSync(join(f.dir, sprites[0])).subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+    expect(readFileSync(join(f.dir, "thumbs.vtt"), "utf8")).toBe(`WEBVTT\n\n00:00:00.000 --> 00:00:03.000\n${sprites[0]}#xywh=0,0,160,90\n`);
     // The original is removed once converted.
     expect(readdirSync(join(LOCAL_UPLOAD_DIR, "incoming", f.id))).toEqual([]);
   });
@@ -105,6 +110,8 @@ describe("film video uploads", () => {
     const after = segments(f.dir);
     expect(after.length).toBe(before.length);
     expect(after.some((s) => before.includes(s))).toBe(false);
+    // Old sprites go with the old segments.
+    expect(readdirSync(f.dir).filter((n) => n.startsWith("thumbs_"))).toHaveLength(1);
     expect(readFileSync(join(f.dir, "master.m3u8"), "utf8")).toContain('LANGUAGE="en"');
     const vtt = readFileSync(join(f.dir, "subs_en.vtt"), "utf8");
     expect(vtt.match(/X-TIMESTAMP-MAP/g)).toHaveLength(1);
