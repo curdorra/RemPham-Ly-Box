@@ -10,7 +10,10 @@ interface SessionClaims {
   sub: string;
 }
 
-export const hashPassword = (password: string) => bcrypt.hash(password, 12);
+// Cost 12 takes over a second per hash in pure JS on slower machines; tests only need it to work.
+const BCRYPT_COST = process.env.NODE_ENV === "test" ? 4 : 12;
+
+export const hashPassword = (password: string) => bcrypt.hash(password, BCRYPT_COST);
 export const verifyPassword = (password: string, hash: string) => bcrypt.compare(password, hash);
 
 export function signSession(userId: string): string {

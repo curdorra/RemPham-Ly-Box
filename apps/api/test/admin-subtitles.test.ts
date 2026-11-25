@@ -1,17 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AdminSubtitles, AdminTitle, TitleInput } from "@ott/shared";
+import { ffmpegPath } from "../src/lib/film-package.js";
 import { prisma } from "../src/lib/db.js";
 import { LOCAL_UPLOAD_DIR } from "../src/lib/media.js";
 import { startPtsFromProbe, startPtsFromTs } from "../src/lib/subtitles.js";
 import { app, signUp, uniq } from "./helpers.js";
 
-const ffmpeg: string = createRequire(import.meta.url)("ffmpeg-static");
+const ffmpeg = ffmpegPath();
 const work = mkdtempSync(join(tmpdir(), "rlb-subs-"));
 let segment: Buffer;
 let probedPts: number;

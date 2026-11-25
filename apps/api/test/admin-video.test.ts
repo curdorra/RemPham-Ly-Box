@@ -1,17 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AdminTitle, AdminVideo, TitleInput, VideoUploadTarget } from "@ott/shared";
 import { prisma } from "../src/lib/db.js";
-import { finishedSegments, ffmpegProgress } from "../src/lib/film-package.js";
+import { ffmpegPath, finishedSegments, ffmpegProgress } from "../src/lib/film-package.js";
 import { LOCAL_UPLOAD_DIR } from "../src/lib/media.js";
 import { recoverJobs, runNextJob } from "../src/lib/video-jobs.js";
 import { signUp, uniq } from "./helpers.js";
 
-const ffmpeg: string = createRequire(import.meta.url)("ffmpeg-static");
+const ffmpeg = ffmpegPath();
 const work = mkdtempSync(join(tmpdir(), "rlb-video-"));
 let clip: Buffer;
 let admin: Awaited<ReturnType<typeof signUp>>["agent"];

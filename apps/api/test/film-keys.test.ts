@@ -1,16 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
+import { ffmpegPath } from "../src/lib/film-package.js";
 import { prisma } from "../src/lib/db.js";
 import { KEY_URI_PLACEHOLDER, decryptSegment, filmKey, keyInfo, playlistIv } from "../src/lib/film-keys.js";
 import { DEVICE, app, buy, signUp, uniq } from "./helpers.js";
 
 const SECRET = "test-content-key";
-const ffmpeg: string = createRequire(import.meta.url)("ffmpeg-static");
+const ffmpeg = ffmpegPath();
 
 afterAll(() => prisma.$disconnect());
 
