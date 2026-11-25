@@ -120,3 +120,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Keyboard and remote focus: always visible (mouse clicks don't show it). */
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
+.poster, .field { scroll-margin: 96px 48px; }
+
+/* TV mode (html[data-tv], see components/TvMode.tsx): the focused poster lifts, and focus is extra loud. */
+[data-tv] :focus-visible { outline-width: 3px; outline-offset: 4px; }
+[data-tv] a, [data-tv] button { scroll-margin: 110px 64px; }
+[data-tv] .poster { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+[data-tv] a:focus-visible { outline: none; }
+[data-tv] a:focus-visible .poster { transform: scale(1.07); box-shadow: 0 0 0 3px var(--color-ink), 0 18px 40px rgba(0, 0, 0, 0.55); }
+[data-tv] a:focus-visible:not(:has(.poster)) { outline: 3px solid var(--color-ink); outline-offset: 4px; }

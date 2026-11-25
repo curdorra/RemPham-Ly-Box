@@ -31,13 +31,16 @@ export function EpisodeList({ titleId, seasons }: { titleId: string; seasons: Se
       <ol className="divide-y divide-[var(--line)]">
         {season.episodes.map((ep) => (
           <li key={ep.id}>
-            <Link href={`/watch/${titleId}?episode=${ep.id}`} className="flex gap-4 rounded-lg py-4 hover:bg-[var(--gold-soft)]">
-              <span className="w-8 shrink-0 pt-5 display text-center text-3xl text-gold">{ep.number}</span>
+            <Link href={`/watch/${titleId}?episode=${ep.id}`} className="flex gap-3 rounded-lg py-4 hover:bg-[var(--gold-soft)] sm:gap-4">
+              <span className="hidden w-8 shrink-0 pt-5 text-center text-3xl text-gold display sm:block">{ep.number}</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ep.thumbnailUrl} alt="" loading="lazy" className="aspect-video w-40 shrink-0 rounded object-cover" />
+              <img src={ep.thumbnailUrl} alt="" loading="lazy" className="aspect-video w-32 shrink-0 rounded bg-[var(--gold-soft)] object-cover sm:w-40" />
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2">
-                  <p className="text-[17px] font-semibold">{ep.name}</p>
+                  <p className="text-[15px] font-semibold sm:text-[17px]">
+                    <span className="text-ink-3 sm:hidden">{ep.number}. </span>
+                    {ep.name}
+                  </p>
                   <span className="shrink-0 text-sm text-ink-3">{formatDuration(ep.durationSec)}</span>
                 </div>
                 <p className="mt-1 line-clamp-2 text-sm text-ink-3">{ep.synopsis}</p>

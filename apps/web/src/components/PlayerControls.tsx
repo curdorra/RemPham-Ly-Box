@@ -2,6 +2,7 @@
 
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type Thumb, thumbAt } from "@/lib/thumbnails";
+import { isBackKey } from "@/lib/tv";
 import { useT } from "./LangProvider";
 
 /** Controls fade out after this long without the mouse moving (while playing). */
@@ -147,7 +148,12 @@ export function PlayerControls(p: Props) {
       if (!el) return;
       const key = e.key.toLowerCase();
       let handled = true;
-      if (key === " " || key === "k") {
+      // TV remotes: Back leaves the player, OK (Enter) plays/pauses unless a button has focus.
+      if (isBackKey(e)) {
+        if (menu) setMenu(null);
+        else p.onBack();
+      } else if (key === "enter" && !target?.closest("button, a, [role=slider]")) togglePlay();
+      else if (key === " " || key === "k") {
         // A focused button would also "click" on space; play/pause only once.
         if (key === " " && target?.closest("button")) return;
         togglePlay();

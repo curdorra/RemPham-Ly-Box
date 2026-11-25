@@ -31,6 +31,7 @@ const en = {
   resultsFor: "Results for", didYouMean: "Did you mean", people: "People", nothingFound: "Nothing matched.",
   lightsDown: "The lights are going down…", enjoy: "Please enjoy the film", skipIntro: "Skip intro", nextEpisode: "Next episode",
   liveNow: "Live · Opening night", back: "Back", subtitles: "Subtitles", subsOff: "Off",
+  tabOpening: "Opening", continueWatching: "Continue watching", left: "left", resume: "Resume", startOver: "Start over", saved: "Saved",
   play: "Play", pause: "Pause", mute: "Mute", unmute: "Unmute", volume: "Volume", audio: "Audio",
   fullscreen: "Full screen", exitFullscreen: "Exit full screen", back10: "Back 10 seconds", forward10: "Forward 10 seconds",
   seek: "Seek", liveNoSeek: "Live: everyone watches together",

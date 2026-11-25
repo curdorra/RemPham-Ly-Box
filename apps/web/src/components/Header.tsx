@@ -67,7 +67,7 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={t("searchPlaceholder")}
         aria-label={t("search")}
-        className="h-10 w-full rounded-full bg-[var(--gold-soft)] pl-10 pr-4 text-sm outline-none placeholder:text-ink-3 focus:bg-[rgba(243,244,242,.16)] xl:w-48"
+        className="h-10 w-full rounded-full bg-[var(--gold-soft)] pl-10 pr-4 text-sm outline-none placeholder:text-ink-3 focus:bg-[rgba(243,244,242,.16)] xl:w-44"
       />
       <svg className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="11" cy="11" r="6.5" />
@@ -130,6 +130,7 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
   if (pathname.startsWith("/watch")) return null;
 
   return (
+    <>
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-[background,box-shadow] duration-300 ${
         solid ? "bg-[rgba(40,47,51,.86)] shadow-[0_1px_0_var(--line)] backdrop-blur-xl" : "bg-gradient-to-b from-[rgba(40,48,52,.7)] to-transparent"
@@ -153,7 +154,7 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
           <div className="hidden xl:block">
             <SearchBox />
           </div>
-          <button className="icon-btn h-10 w-10 xl:hidden" aria-label={t("search")} onClick={() => setMobileSearch((v) => !v)}>
+          <button className="icon-btn hidden h-10 w-10 lg:inline-grid xl:hidden" aria-label={t("search")} onClick={() => setMobileSearch((v) => !v)}>
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="6.5" />
               <path d="M20 20l-4-4" />
@@ -161,7 +162,7 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
           </button>
           {me ? (
             <>
-              <Link href="/account" className="relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[11.5px] font-semibold tracking-[.16em] uppercase shadow-[inset_0_0_0_1.5px_var(--line-2)] sm:inline-flex lg:hidden xl:inline-flex">
+              <Link href="/account" className="relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[11.5px] font-semibold tracking-[.16em] uppercase shadow-[inset_0_0_0_1.5px_var(--line-2)] xl:inline-flex">
                 {t("myTickets")}
                 {ticketCount > 0 && <b className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1 text-[11px] text-[#20272a]">{ticketCount}</b>}
               </Link>
@@ -186,6 +187,9 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
                     <Link href="/profiles" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)]">{t("manageProfiles")}</Link>
                     <Link href="/account" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)]">{t("myTickets")}</Link>
                     <Link href="/my-list" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)]">{t("myList")}</Link>
+                    {/* On phones these aren't in the tab bar. */}
+                    <Link href="/box-office" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)] lg:hidden">{t("navBoxOffice")}</Link>
+                    <a href={bmsUrl()} target="_blank" rel="noopener" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)] lg:hidden">{t("navCinema")} ↗</a>
                     {me.role === "ADMIN" && <Link href="/admin" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)]">Staff</Link>}
                     <div className="my-1 h-px bg-[var(--line)]" />
                     <button onClick={signOut} className="block w-full px-2 py-2 text-left text-sm text-ink-2 hover:bg-[var(--gold-soft)]">{t("signOut")}</button>
@@ -203,16 +207,83 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
           <SearchBox onDone={() => setMobileSearch(false)} />
         </div>
       )}
-      <nav className="gutter no-scrollbar flex gap-1 overflow-x-auto pb-2 lg:hidden">
-        {NAV.map(([href, key]) => {
-          const cls = `shrink-0 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold tracking-[.14em] uppercase ${(href === "/" ? pathname === "/" : pathname.startsWith(href)) ? "bg-[rgba(243,244,242,.18)] text-ink" : "text-ink-2"}`;
-          return href === "cinema" ? (
-            <a key={href} href={bmsUrl()} target="_blank" rel="noopener" className={cls}>{t(key)}</a>
-          ) : (
-            <Link key={href} href={href} className={cls}>{t(key)}</Link>
+    </header>
+    <TabBar pathname={pathname} signedIn={!!me} ticketCount={ticketCount} />
+    </>
+  );
+}
+
+/** Phones and tablets: the main sections in thumb reach. Box Office and At the Cinema are in the profile menu. */
+function TabBar({ pathname, signedIn, ticketCount }: { pathname: string; signedIn: boolean; ticketCount: number }) {
+  const t = useT();
+  const tabs: { href: string; label: string; icon: TabIconName }[] = [
+    { href: "/", label: t("navHome"), icon: "home" },
+    { href: "/opening", label: t("tabOpening"), icon: "star" },
+    { href: "/search", label: t("search"), icon: "search" },
+    { href: "/snacks", label: t("navSnacks"), icon: "snacks" },
+    signedIn ? { href: "/account", label: t("tickets"), icon: "ticket" } : { href: "/login", label: t("signIn"), icon: "user" },
+  ];
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[rgba(35,42,45,.94)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+    >
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
+        {tabs.map((tab) => {
+          const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+          return (
+            <li key={tab.href}>
+              <Link
+                href={tab.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[10.5px] font-semibold tracking-[.06em] ${active ? "text-ink" : "text-ink-3"}`}
+              >
+                {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-ink" />}
+                <span className="relative">
+                  <TabIcon name={tab.icon} />
+                  {tab.icon === "ticket" && ticketCount > 0 && (
+                    <b className="absolute -top-1.5 -right-2.5 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[10px] leading-none text-[#20272a]">{ticketCount}</b>
+                  )}
+                </span>
+                {tab.label}
+              </Link>
+            </li>
           );
         })}
-      </nav>
-    </header>
+      </ul>
+    </nav>
+  );
+}
+
+type TabIconName = "home" | "star" | "search" | "snacks" | "ticket" | "user";
+
+function TabIcon({ name }: { name: TabIconName }) {
+  const paths = {
+    home: <path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z" />,
+    star: <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" />,
+    search: (
+      <>
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="M20 20l-4-4" />
+      </>
+    ),
+    snacks: (
+      <>
+        <path d="M6 9h12l-1.5 11h-9z" />
+        <path d="M7.5 9a2.2 2.2 0 0 1 1.6-3.6A2.6 2.6 0 0 1 14 5a2.3 2.3 0 0 1 3 2.6A2 2 0 0 1 17 9M10 9l.6 11M14 9l-.6 11" />
+      </>
+    ),
+    ticket: <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4zM14 6v12" />,
+    user: (
+      <>
+        <circle cx="12" cy="8.5" r="3.5" />
+        <path d="M5 20a7 7 0 0 1 14 0" />
+      </>
+    ),
+  };
+  return (
+    <svg className="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {paths[name]}
+    </svg>
   );
 }

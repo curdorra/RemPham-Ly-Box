@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ScreeningSummary } from "@ott/shared";
+import { ContinueRow } from "@/components/Continue";
 import { Countdown } from "@/components/Countdown";
 import { Hero, type HeroSlide } from "@/components/Hero";
 import { Reel } from "@/components/Reel";
 import { Row } from "@/components/Row";
 import { SectionHead } from "@/components/SectionHead";
-import { getCinema, getHome, getMe, getScreenings, getTickets } from "@/lib/api-server";
+import { getCinema, getContinueWatching, getHome, getMe, getScreenings, getTickets } from "@/lib/api-server";
 import { formatShowtime, formatTime } from "@/lib/format";
 import { getT } from "@/lib/lang-server";
 
@@ -17,7 +18,9 @@ export default async function HomePage() {
     getMe().catch(() => null),
     getT(),
   ]);
-  const tickets = me ? await getTickets().catch(() => []) : [];
+  const [tickets, continuing] = me
+    ? await Promise.all([getTickets().catch(() => []), getContinueWatching().catch(() => [])])
+    : [[], []];
   const playable = new Set(tickets.filter((x) => ["READY", "ACTIVE", "LIVE"].includes(x.state)).map((x) => x.title.id));
 
   // Hero: the next opening night first, then the personalised pick and popular titles.
@@ -34,13 +37,26 @@ export default async function HomePage() {
   for (const row of feed.rows) for (const title of row.titles) push({ title });
 
   const cinemaDays = cinema?.days.filter((d) => d.showtimes.length) ?? [];
+  // The big "Reel" treatment goes to the first ordinary row (not Continue watching, not a Top 10).
+  const reelRowId = feed.rows.find((r) => r.kind !== "continue" && !r.ranked && r.titles.length >= 3)?.id;
 
   return (
     <>
       <Hero slides={slides} />
 
       <div id="rows" className="relative z-10 scroll-mt-20">
-        {feed.rows.map((row, k) => (k === 0 && !row.ranked && row.titles.length >= 3 ? <Reel key={row.id} row={row} /> : <Row key={row.id} row={row} />))}
+        {feed.rows.map((row) =>
+          row.kind === "continue" ? (
+            // The feed's own "Continue watching for <profile>" row, drawn with progress.
+            continuing.length ? (
+              <ContinueRow key={row.id} items={continuing} playable={playable} labels={{ continueWatching: row.label, left: t("left"), resume: t("resume") }} />
+            ) : null
+          ) : row.id === reelRowId ? (
+            <Reel key={row.id} row={row} />
+          ) : (
+            <Row key={row.id} row={row} />
+          ),
+        )}
       </div>
 
       {next && (

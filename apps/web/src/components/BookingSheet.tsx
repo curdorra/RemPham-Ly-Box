@@ -105,14 +105,14 @@ export function BookingSheet({ title, screening, open, onClose }: BookingProps) 
         role="dialog"
         aria-modal="true"
         aria-label={title.name}
-        className={`fixed right-0 bottom-0 z-[61] flex w-full flex-col overflow-y-auto bg-[linear-gradient(to_bottom,#1c0a0c,var(--color-s1)_40%)] shadow-[-1px_0_0_var(--line-2)] transition-transform duration-500 ease-[cubic-bezier(.2,.7,.1,1)] max-sm:max-h-[92svh] max-sm:rounded-t-[22px] sm:top-0 sm:w-[480px] ${
+        className={`fixed right-0 bottom-0 z-[61] flex w-full flex-col overflow-y-auto bg-[linear-gradient(to_bottom,var(--color-ox-deep),var(--color-s1)_40%)] shadow-[-1px_0_0_var(--line-2)] transition-transform duration-500 ease-[cubic-bezier(.2,.7,.1,1)] max-sm:max-h-[92svh] max-sm:rounded-t-[22px] sm:top-0 sm:w-[480px] ${
           open ? "translate-x-0 translate-y-0" : "max-sm:translate-y-full sm:translate-x-full"
         }`}
       >
         <div className="relative aspect-[16/8] shrink-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={title.backdropUrl} alt="" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,#1c0a0c,rgba(28,10,12,.2)_60%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ox-deep),rgba(31,38,41,.2)_60%)]" />
           <button onClick={close} aria-label={t("close")} className="absolute top-3.5 right-3.5 grid h-[38px] w-[38px] place-items-center rounded-full bg-black/60 backdrop-blur">✕</button>
           <div className="absolute right-[22px] bottom-3.5 left-[22px]">
             <div className="lbl text-[11px] text-gold">{screening ? `${t("openingNight")} · ${formatShowtime(screening.startsAt)}` : title.genres[0]?.name}</div>
@@ -125,7 +125,7 @@ export function BookingSheet({ title, screening, open, onClose }: BookingProps) 
             <div className="lbl text-[#4ade80]">✓ {t("paid")}</div>
             <p className="text-[14.5px] text-ink-2">{t("paidSub")}</p>
             {done.tickets.filter((x) => !x.isGiftForOthers).map((x) => (
-              <ETicket key={x.id} ticket={x} labels={labels} paidPaise={done.amountPaise} perfBg="#1c0a0c" />
+              <ETicket key={x.id} ticket={x} labels={labels} paidPaise={done.amountPaise} perfBg="var(--color-s1)" />
             ))}
             {done.tickets.some((x) => x.isGiftForOthers) && (
               <p className="text-sm text-ink-2">{done.tickets.filter((x) => x.isGiftForOthers).length} × gift code — see {t("myTickets")}.</p>
