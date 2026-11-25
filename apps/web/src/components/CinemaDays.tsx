@@ -69,7 +69,7 @@ export function CinemaDays({ schedule }: { schedule: CinemaSchedule }) {
         </div>
       )}
       {day && (
-        <a href={day.bookingUrl} target="_blank" rel="noopener" className="btn btn-red mt-8">
+        <a href={day.bookingUrl} target="_blank" rel="noopener" className="btn btn-red mt-8 h-auto min-h-12 py-3 text-center whitespace-normal sm:whitespace-nowrap">
           {t("bookOnBms")} · {label(day.date, i)} ↗
         </a>
       )}

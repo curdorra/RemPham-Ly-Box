@@ -67,14 +67,14 @@ function SearchBox({ onDone }: { onDone?: () => void }) {
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={t("searchPlaceholder")}
         aria-label={t("search")}
-        className="h-10 w-full rounded-full bg-[var(--gold-soft)] pl-10 pr-4 text-sm outline-none placeholder:text-ink-3 focus:bg-[rgba(243,244,242,.16)] lg:w-60"
+        className="h-10 w-full rounded-full bg-[var(--gold-soft)] pl-10 pr-4 text-sm outline-none placeholder:text-ink-3 focus:bg-[rgba(243,244,242,.16)] xl:w-48"
       />
       <svg className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="11" cy="11" r="6.5" />
         <path d="M20 20l-4-4" />
       </svg>
       {open && items.length > 0 && (
-        <ul className="panel absolute top-12 right-0 left-0 z-50 overflow-hidden bg-[rgba(31,38,41,.92)] p-1 shadow-2xl lg:w-80">
+        <ul className="panel absolute top-12 right-0 left-0 z-50 overflow-hidden bg-[rgba(31,38,41,.92)] p-1 shadow-2xl xl:w-80">
           {items.map((s) => (
             <li key={`${s.kind}:${s.text}`}>
               <button
@@ -135,11 +135,11 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
         solid ? "bg-[rgba(40,47,51,.86)] shadow-[0_1px_0_var(--line)] backdrop-blur-xl" : "bg-gradient-to-b from-[rgba(40,48,52,.7)] to-transparent"
       }`}
     >
-      <div className="gutter flex h-[72px] items-center gap-6">
+      <div className="gutter flex h-[72px] items-center gap-4 xl:gap-6">
         <Logo />
         <nav className="hidden flex-1 justify-center gap-1 lg:flex">
           {NAV.map(([href, key]) => {
-            const cls = `border-b-[1.5px] px-3.5 py-1 text-[12px] font-semibold tracking-[.16em] uppercase transition-colors hover:text-ink ${
+            const cls = `whitespace-nowrap border-b-[1.5px] px-2.5 py-1 xl:px-3 text-[12px] font-semibold tracking-[.16em] uppercase transition-colors hover:text-ink ${
               (href === "/" ? pathname === "/" : pathname.startsWith(href)) ? "border-ink text-ink" : "border-transparent text-ink-2"
             }`;
             return href === "cinema" ? (
@@ -150,10 +150,10 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <SearchBox />
           </div>
-          <button className="icon-btn h-10 w-10 lg:hidden" aria-label={t("search")} onClick={() => setMobileSearch((v) => !v)}>
+          <button className="icon-btn h-10 w-10 xl:hidden" aria-label={t("search")} onClick={() => setMobileSearch((v) => !v)}>
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="6.5" />
               <path d="M20 20l-4-4" />
@@ -161,7 +161,7 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
           </button>
           {me ? (
             <>
-              <Link href="/account" className="relative hidden h-10 items-center gap-2 rounded-full px-4 text-[11.5px] font-semibold tracking-[.16em] uppercase shadow-[inset_0_0_0_1.5px_var(--line-2)] sm:inline-flex">
+              <Link href="/account" className="relative hidden h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[11.5px] font-semibold tracking-[.16em] uppercase shadow-[inset_0_0_0_1.5px_var(--line-2)] sm:inline-flex lg:hidden xl:inline-flex">
                 {t("myTickets")}
                 {ticketCount > 0 && <b className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1 text-[11px] text-[#20272a]">{ticketCount}</b>}
               </Link>
@@ -199,7 +199,7 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
         </div>
       </div>
       {mobileSearch && (
-        <div className="gutter pb-3 lg:hidden">
+        <div className="gutter pb-3 xl:hidden">
           <SearchBox onDone={() => setMobileSearch(false)} />
         </div>
       )}

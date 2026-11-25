@@ -46,9 +46,9 @@ function NewKitchen() {
     }
   };
   return (
-    <div className="panel grid gap-3 p-5">
+    <div className="panel grid grid-cols-1 gap-3 p-5">
       <h2 className="headline text-[20px]">Add a partner kitchen</h2>
-      <div className="grid gap-3 sm:grid-cols-[1fr_220px_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_220px_auto] sm:items-end">
         <Field label="Name"><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <Field label="Phone"><input className="field" type="tel" placeholder="+91 …" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
         <button className="btn btn-sm btn-red h-12" disabled={!name || !phone} onClick={add}>Add kitchen</button>
@@ -66,8 +66,8 @@ function KitchenCard({ kitchen: k }: { kitchen: AdminKitchen }) {
   const dirty = name !== k.name || phone !== k.phone;
 
   return (
-    <section className={`panel grid gap-5 p-5 sm:p-6 ${k.active ? "" : "opacity-70"}`}>
-      <div className="grid gap-3 sm:grid-cols-[1fr_220px_auto] sm:items-end">
+    <section className={`panel grid grid-cols-1 gap-5 p-5 sm:p-6 ${k.active ? "" : "opacity-70"}`}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_220px_auto] sm:items-end">
         <Field label="Kitchen"><input className="field font-semibold" value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <Field label="Phone"><input className="field" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
         <button className="btn btn-sm btn-ghost h-12" disabled={!dirty} onClick={() => call(`/admin/kitchens/${k.id}`, { method: "PATCH", body: { name, phone } })}>

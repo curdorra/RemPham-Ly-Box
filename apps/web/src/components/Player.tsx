@@ -299,8 +299,11 @@ export function Player({ titleId, episodeId }: { titleId: string; episodeId?: st
 
       {/* The lights go down */}
       <div
-        className={`pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black text-center transition-opacity duration-[1200ms] ${
-          lights || state.kind === "loading" ? "opacity-100" : "opacity-0"
+        className={`pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black text-center ${
+          // An error replaces the curtain at once, so its message is never drawn over "The lights are going down…".
+          state.kind === "error"
+            ? "hidden"
+            : `transition-opacity duration-[1200ms] ${lights || state.kind === "loading" ? "opacity-100" : "opacity-0"}`
         }`}
         aria-hidden="true"
       >

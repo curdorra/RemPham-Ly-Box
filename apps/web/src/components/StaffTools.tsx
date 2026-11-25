@@ -88,7 +88,7 @@ export function ShowtimeEditor({ schedule, titles }: { schedule: CinemaSchedule;
   return (
     <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
       <div className="panel grid grid-cols-1 content-start gap-3 p-5">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button className={`btn btn-sm ${mode === "paste" ? "btn-red" : "btn-ghost"}`} onClick={() => setMode("paste")}>Paste from BookMyShow</button>
           <button className={`btn btn-sm ${mode === "manual" ? "btn-red" : "btn-ghost"}`} onClick={() => setMode("manual")}>Add by hand</button>
         </div>

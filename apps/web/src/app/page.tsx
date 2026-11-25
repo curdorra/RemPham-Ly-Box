@@ -72,7 +72,7 @@ export default async function HomePage() {
       {cinema && (
         <section id="at-the-cinema" className="gutter mt-28 scroll-mt-24">
           <SectionHead label={cinema.cinema.name} title={t("cinemaTitle")} sub={t("cinemaSub")} />
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
             {(cinemaDays.length ? cinemaDays : cinema.days.slice(0, 3)).slice(0, 3).map((day, k) => (
               <div key={day.date} className="panel flex flex-col p-5">
                 <div className="lbl text-gold">

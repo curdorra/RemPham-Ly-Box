@@ -23,10 +23,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const usable = tickets.filter((x) => !x.isGiftForOthers && x.state !== "EXPIRED").length;
   return (
     <html lang="en" className={`${newsreader.variable} ${archivo.variable}`}>
-      <body className="min-h-screen">
+      {/* Column layout keeps the footer at the bottom of short pages. */}
+      <body className="flex min-h-screen flex-col">
         <LangProvider lang={lang}>
           <Header me={me} ticketCount={usable} />
-          <main>{children}</main>
+          <main className="flex-1">{children}</main>
           <footer className="gutter mt-28 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] py-10 text-sm text-ink-3">
             <Logo />
             <p className="tracking-[.04em]">RemPhamLy Cinema · Aizawl, Mizoram · © {new Date().getFullYear()}</p>
