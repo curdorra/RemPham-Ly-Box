@@ -61,7 +61,8 @@ async function upload(id: string, body: Buffer, fileName = "film.mp4"): Promise<
 
 const segments = (dir: string) => readdirSync(dir).filter((f) => f.endsWith(".ts"));
 
-describe("film video uploads", () => {
+// Real ffmpeg conversions (HLS ladder + thumbnails, twice in one test): 5s is too tight on a slow laptop.
+describe("film video uploads", { timeout: 30_000 }, () => {
   it("uploads, queues, converts and points the title at the new stream", async () => {
     const f = await film();
     const queued = await upload(f.id, clip);
