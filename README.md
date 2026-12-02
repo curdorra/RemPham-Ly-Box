@@ -1,6 +1,6 @@
 # RemPham Ly Box
 
-An online cinema for Mizo films: pay per film (TVOD), opening nights where
+A streaming (OTT) service for Mizo films: pay per film (TVOD), opening nights where
 everyone watches together, snacks delivered before the show, and a public box
 office chart. HLS streaming, accounts, continue watching, My List, Razorpay.
 

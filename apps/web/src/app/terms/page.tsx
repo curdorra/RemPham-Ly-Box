@@ -9,7 +9,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Use"
-      intro={`${SITE.name} is an online cinema for Mizo films, run by ${SITE.legalName}. You buy a ticket for each film you want to watch. There is no subscription. By creating an account or buying a ticket you agree to these terms.`}
+      intro={`${SITE.name} is a streaming service for Mizo films, run by ${SITE.legalName}. You buy a ticket for each film you want to watch. There is no subscription. By creating an account or buying a ticket you agree to these terms.`}
     >
       <h2>1. Your account</h2>
       <ul>
