@@ -3,11 +3,13 @@ import Link from "next/link";
 import { Archivo, Newsreader } from "next/font/google";
 import { Header } from "@/components/Header";
 import { LangProvider } from "@/components/LangProvider";
+import { LEGAL_LINKS } from "@/components/LegalPage";
 import { Logo } from "@/components/Logo";
 import { TvMode } from "@/components/TvMode";
 import { getMe, getTickets } from "@/lib/api-server";
 import { translator } from "@/lib/i18n";
 import { getLang } from "@/lib/lang-server";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 // Two families: Newsreader (optical sizes) carries titles; Archivo carries the UI, and its width axis
@@ -18,9 +20,15 @@ const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], weigh
 // "cover" lets the phone tab bar sit under the iPhone home indicator (it pads itself with safe-area-inset-bottom).
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#2f373a" };
 
+const description = "Watch Mizo films online. Pay per film, no subscription. Opening nights, gift tickets and snacks to your door.";
+
+// icon.png, apple-icon.png and opengraph-image.png in this folder are picked up by Next automatically.
 export const metadata: Metadata = {
-  title: { default: "RemPham Ly Box", template: "%s · RemPham Ly Box" },
-  description: "Mizo films on the big screen and at home: tickets, opening nights and snacks.",
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.name, template: `%s · ${SITE.name}` },
+  description,
+  openGraph: { siteName: SITE.name, type: "website", locale: "en_IN", description },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -40,11 +48,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Logo />
             <nav aria-label="More" className="flex flex-wrap gap-x-6 gap-y-2">
               <Link href="/opening" className="hover:text-ink">{t("navOpening")}</Link>
-              <Link href="/cinema" className="hover:text-ink">{t("navCinema")}</Link>
-              <Link href="/snacks" className="hover:text-ink">{t("navSnacks")}</Link>
               <Link href="/box-office" className="hover:text-ink">{t("navBoxOffice")}</Link>
+              <Link href="/snacks" className="hover:text-ink">{t("navSnacks")}</Link>
+              <Link href="/cinema" className="hover:text-ink">{t("navCinema")}</Link>
             </nav>
-            <p className="tracking-[.04em]">RemPhamLy Cinema · Aizawl, Mizoram · © {new Date().getFullYear()}</p>
+            <nav aria-label="Policies" className="flex w-full flex-wrap gap-x-6 gap-y-2 order-last text-[13px]">
+              {LEGAL_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className="hover:text-ink">{l.label}</Link>
+              ))}
+            </nav>
+            <p className="tracking-[.04em]">© {new Date().getFullYear()} {SITE.legalName} · Aizawl, Mizoram</p>
           </footer>
         </LangProvider>
       </body>

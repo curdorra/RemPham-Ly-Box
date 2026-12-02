@@ -21,7 +21,9 @@ async function loadTitle(slug: string): Promise<TitleDetail> {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const title = await loadTitle((await params).slug);
-  return { title: title.name, description: title.synopsis };
+  // Shared links show the film's still (falls back to the site's wordmark image when it has none).
+  const images = title.backdropUrl || title.posterUrl ? [title.backdropUrl || title.posterUrl] : undefined;
+  return { title: title.name, description: title.synopsis, openGraph: { title: title.name, description: title.synopsis, type: "video.movie", ...(images && { images }) } };
 }
 
 export default async function TitlePage({ params }: { params: Promise<{ slug: string }> }) {
