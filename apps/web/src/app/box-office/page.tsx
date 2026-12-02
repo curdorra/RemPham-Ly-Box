@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { FEATURES } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionHead } from "@/components/SectionHead";
@@ -9,6 +11,7 @@ export const metadata: Metadata = { title: "Box office" };
 const TREND = { UP: ["▲", "text-[#4ade80]"], DOWN: ["▼", "text-[#f87171]"], SAME: ["—", "text-ink-3"], NEW: ["NEW", "text-gold"] } as const;
 
 export default async function BoxOfficePage() {
+  if (!FEATURES.boxOffice) notFound();
   const [chart, t] = await Promise.all([getBoxOffice(), getT()]);
   const max = Math.max(1, ...chart.entries.map((e) => e.tickets));
   return (

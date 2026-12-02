@@ -7,6 +7,7 @@ import type { Order, SnackItem, TicketTier, TitleSummary } from "@ott/shared";
 import { api, ClientApiError } from "@/lib/api-client";
 import { formatInr, formatShowtime } from "@/lib/format";
 import { payOrder } from "@/lib/pay";
+import { FEATURES } from "@/lib/site";
 import { ETicket } from "./ETicket";
 import { useT } from "./LangProvider";
 
@@ -38,7 +39,7 @@ export function BookingSheet({ title, screening, open, onClose }: BookingProps) 
   const [done, setDone] = useState<Order | null>(null);
 
   useEffect(() => {
-    if (open) api<SnackItem[]>("/snacks").then(setSnacks).catch(() => setSnacks([]));
+    if (open && FEATURES.snacks) api<SnackItem[]>("/snacks").then(setSnacks).catch(() => setSnacks([]));
   }, [open]);
   useEffect(() => {
     if (screening) setQty(Math.max(1, screening.seats.length));

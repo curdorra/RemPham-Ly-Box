@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { FEATURES } from "@/lib/site";
 import type { Metadata } from "next";
 import { SectionHead } from "@/components/SectionHead";
 import { SnackShop } from "@/components/SnackShop";
@@ -7,6 +9,7 @@ import { getT } from "@/lib/lang-server";
 export const metadata: Metadata = { title: "Snacks" };
 
 export default async function SnacksPage() {
+  if (!FEATURES.snacks) notFound();
   const [items, t] = await Promise.all([getSnacks(), getT()]);
   return (
     <div className="gutter pt-36">

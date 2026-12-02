@@ -8,14 +8,19 @@ import { api } from "@/lib/api-client";
 import { useT } from "./LangProvider";
 import { Logo } from "./Logo";
 import { Avatar } from "./Avatar";
+import { FEATURES } from "@/lib/site";
 
-const NAV = [
-  ["/", "navHome"],
-  ["/opening", "navOpening"],
-  ["cinema", "navCinema"],
-  ["/snacks", "navSnacks"],
-  ["/box-office", "navBoxOffice"],
-] as const;
+const NAV = (
+  [
+    ["/", "navHome", true],
+    ["/opening", "navOpening", FEATURES.openingNights],
+    ["cinema", "navCinema", true],
+    ["/snacks", "navSnacks", FEATURES.snacks],
+    ["/box-office", "navBoxOffice", FEATURES.boxOffice],
+  ] as const
+)
+  .filter(([, , on]) => on)
+  .map(([href, key]) => [href, key] as const);
 
 /** "At the Cinema" goes straight to today's RemPhamLy Cinema page on BookMyShow. */
 function bmsUrl() {
@@ -188,7 +193,7 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
                     <Link href="/account" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)]">{t("myTickets")}</Link>
                     <Link href="/my-list" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)]">{t("myList")}</Link>
                     {/* On phones these aren't in the tab bar. */}
-                    <Link href="/box-office" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)] lg:hidden">{t("navBoxOffice")}</Link>
+                    {FEATURES.boxOffice && <Link href="/box-office" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)] lg:hidden">{t("navBoxOffice")}</Link>}
                     <a href={bmsUrl()} target="_blank" rel="noopener" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)] lg:hidden">{t("navCinema")} ↗</a>
                     {me.role === "ADMIN" && <Link href="/admin" onClick={() => setMenu(false)} className="block px-2 py-2 text-sm hover:bg-[var(--gold-soft)]">Staff</Link>}
                     <div className="my-1 h-px bg-[var(--line)]" />
@@ -217,18 +222,18 @@ export function Header({ me, ticketCount }: { me: Me | null; ticketCount: number
 function TabBar({ pathname, signedIn, ticketCount }: { pathname: string; signedIn: boolean; ticketCount: number }) {
   const t = useT();
   const tabs: { href: string; label: string; icon: TabIconName }[] = [
-    { href: "/", label: t("navHome"), icon: "home" },
-    { href: "/opening", label: t("tabOpening"), icon: "star" },
-    { href: "/search", label: t("search"), icon: "search" },
-    { href: "/snacks", label: t("navSnacks"), icon: "snacks" },
-    signedIn ? { href: "/account", label: t("tickets"), icon: "ticket" } : { href: "/login", label: t("signIn"), icon: "user" },
-  ];
+    { href: "/", label: t("navHome"), icon: "home" as const },
+    FEATURES.openingNights && { href: "/opening", label: t("tabOpening"), icon: "star" as const },
+    { href: "/search", label: t("search"), icon: "search" as const },
+    FEATURES.snacks && { href: "/snacks", label: t("navSnacks"), icon: "snacks" as const },
+    signedIn ? { href: "/account", label: t("tickets"), icon: "ticket" as const } : { href: "/login", label: t("signIn"), icon: "user" as const },
+  ].filter((x) => !!x);
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[rgba(35,42,45,.94)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+      <ul className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((tab) => {
           const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
           return (

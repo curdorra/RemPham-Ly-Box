@@ -5,6 +5,7 @@ import { CopyCode, RedeemGift } from "@/components/AccountActions";
 import { ETicket } from "@/components/ETicket";
 import { getMe, getTickets } from "@/lib/api-server";
 import { getT } from "@/lib/lang-server";
+import { FEATURES } from "@/lib/site";
 
 export const metadata: Metadata = { title: "My tickets" };
 
@@ -34,7 +35,7 @@ export default async function AccountPage() {
             {(x.state === "READY" || x.state === "ACTIVE" || x.state === "LIVE") && (
               <Link href={`/watch/${x.title.id}`} className="btn btn-red">▶ {x.state === "LIVE" ? t("liveNow") : t("watch")}</Link>
             )}
-            {x.state === "UPCOMING" && x.screening && (
+            {FEATURES.openingNights && x.state === "UPCOMING" && x.screening && (
               <Link href={`/opening/${x.screening.id}`} className="btn btn-ghost">{t("openingNight")} →</Link>
             )}
           </div>

@@ -9,11 +9,12 @@ import { SectionHead } from "@/components/SectionHead";
 import { getCinema, getContinueWatching, getHome, getMe, getScreenings, getTickets } from "@/lib/api-server";
 import { formatShowtime, formatTime } from "@/lib/format";
 import { getT } from "@/lib/lang-server";
+import { FEATURES } from "@/lib/site";
 
 export default async function HomePage() {
   const [feed, screenings, cinema, me, t] = await Promise.all([
     getHome(),
-    getScreenings().catch((): ScreeningSummary[] => []),
+    FEATURES.openingNights ? getScreenings().catch((): ScreeningSummary[] => []) : ([] as ScreeningSummary[]),
     getCinema(3).catch(() => null),
     getMe().catch(() => null),
     getT(),

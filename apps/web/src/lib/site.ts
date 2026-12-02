@@ -21,3 +21,14 @@ export const SITE = {
   /** Shown as "Last updated" on every policy page. */
   policiesUpdated: "2 December 2026",
 } as const;
+
+/**
+ * Features switched off for now (2026-12-02, user's call). Their pages 404, and links, nav tabs,
+ * the home section and the checkout snack combo are hidden. The API and /admin screens still work.
+ * Flip to true to bring one back.
+ */
+export const FEATURES = {
+  snacks: false,
+  openingNights: false,
+  boxOffice: false,
+} as const;

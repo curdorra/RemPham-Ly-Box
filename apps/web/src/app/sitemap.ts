@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import type { TitleSummary } from "@ott/shared";
-import { SITE } from "@/lib/site";
+import { FEATURES, SITE } from "@/lib/site";
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
@@ -32,10 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const titles = await allTitles();
   return [
     { url: u("/"), changeFrequency: "daily", priority: 1 },
-    { url: u("/opening"), changeFrequency: "daily", priority: 0.8 },
-    { url: u("/box-office"), changeFrequency: "daily", priority: 0.6 },
+    ...(FEATURES.openingNights ? [{ url: u("/opening"), changeFrequency: "daily" as const, priority: 0.8 }] : []),
+    ...(FEATURES.boxOffice ? [{ url: u("/box-office"), changeFrequency: "daily" as const, priority: 0.6 }] : []),
     { url: u("/search"), changeFrequency: "weekly", priority: 0.5 },
-    { url: u("/snacks"), changeFrequency: "weekly", priority: 0.4 },
+    ...(FEATURES.snacks ? [{ url: u("/snacks"), changeFrequency: "weekly" as const, priority: 0.4 }] : []),
     { url: u("/cinema"), changeFrequency: "daily", priority: 0.3 },
     ...titles.map((t) => ({ url: u(`/title/${t.slug}`), changeFrequency: "weekly" as const, priority: 0.9 })),
     ...["/terms", "/privacy", "/refunds", "/shipping", "/contact"].map((p) => ({ url: u(p), changeFrequency: "yearly" as const, priority: 0.2 })),

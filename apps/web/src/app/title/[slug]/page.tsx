@@ -9,6 +9,7 @@ import { TitleActions } from "@/components/TitleActions";
 import { ApiError, apiGet, getCinema, getMe, getScreenings, getSimilar, getTickets } from "@/lib/api-server";
 import { formatDuration, formatShowtime, formatTime, maturityLabel } from "@/lib/format";
 import { getT } from "@/lib/lang-server";
+import { FEATURES } from "@/lib/site";
 
 async function loadTitle(slug: string): Promise<TitleDetail> {
   try {
@@ -31,7 +32,7 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
   const [title, me, t] = await Promise.all([loadTitle(slug), getMe().catch(() => null), getT()]);
   const [similar, screenings, cinema, tickets] = await Promise.all([
     getSimilar(slug).catch((): TitleSummary[] => []),
-    getScreenings().catch((): ScreeningSummary[] => []),
+    FEATURES.openingNights ? getScreenings().catch((): ScreeningSummary[] => []) : ([] as ScreeningSummary[]),
     getCinema(7).catch(() => null),
     me ? getTickets().catch(() => []) : [],
   ]);

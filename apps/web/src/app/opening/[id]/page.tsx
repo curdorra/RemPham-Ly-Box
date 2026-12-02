@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/site";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Countdown } from "@/components/Countdown";
@@ -9,6 +10,7 @@ import { getT } from "@/lib/lang-server";
 export const metadata: Metadata = { title: "Opening night" };
 
 export default async function ScreeningPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!FEATURES.openingNights) notFound();
   const { id } = await params;
   const [screening, me, t] = await Promise.all([
     getScreening(id).catch((e) => {

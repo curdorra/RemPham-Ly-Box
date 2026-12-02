@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { FEATURES } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionHead } from "@/components/SectionHead";
@@ -8,6 +10,7 @@ import { getT } from "@/lib/lang-server";
 export const metadata: Metadata = { title: "Opening nights" };
 
 export default async function OpeningPage() {
+  if (!FEATURES.openingNights) notFound();
   const [screenings, t] = await Promise.all([getScreenings(), getT()]);
   return (
     <div className="gutter pt-36">
