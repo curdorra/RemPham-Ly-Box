@@ -87,8 +87,8 @@ export function ShowtimeEditor({ schedule, titles }: { schedule: CinemaSchedule;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
-      <div className="panel grid grid-cols-1 content-start gap-3 p-5">
-        <div className="flex flex-wrap gap-2">
+      <div className="panel grid content-start gap-3 p-5">
+        <div className="flex gap-2">
           <button className={`btn btn-sm ${mode === "paste" ? "btn-red" : "btn-ghost"}`} onClick={() => setMode("paste")}>Paste from BookMyShow</button>
           <button className={`btn btn-sm ${mode === "manual" ? "btn-red" : "btn-ghost"}`} onClick={() => setMode("manual")}>Add by hand</button>
         </div>
@@ -135,10 +135,8 @@ export function ShowtimeEditor({ schedule, titles }: { schedule: CinemaSchedule;
 function ShowtimePaste({ schedule, titles }: { schedule: CinemaSchedule; titles: TitleSummary[] }) {
   const router = useRouter();
   const [date, setDate] = useState(schedule.days[1]?.date ?? "");
-  const [pasted, setPasted] = useState("");
   const [shows, setShows] = useState<PastedShow[]>([]);
   const [replace, setReplace] = useState(true);
-  const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -167,8 +165,6 @@ function ShowtimePaste({ schedule, titles }: { schedule: CinemaSchedule; titles:
         }),
       });
       if (replace) await Promise.all(existing.map((s) => api(`/admin/showtimes/${s.id}`, { method: "DELETE" })));
-      setSaved(`Saved ${shows.length} showtime${shows.length > 1 ? "s" : ""} for ${date}.`);
-      setPasted("");
       setShows([]);
       router.refresh();
     } catch (e) {
@@ -187,26 +183,17 @@ function ShowtimePaste({ schedule, titles }: { schedule: CinemaSchedule; titles:
       <textarea
         className="field h-auto min-h-32 py-2 text-sm"
         placeholder="On the BookMyShow page for this day: select all, copy, and paste here."
-        value={pasted}
-        onChange={(e) => {
-          setPasted(e.target.value);
-          setShows(parseBmsPaste(e.target.value));
-          setSaved(null);
-        }}
+        onChange={(e) => setShows(parseBmsPaste(e.target.value))}
       />
-      {saved && <p className="text-sm text-gold">{saved}</p>}
       {shows.length > 0 && (
-        <ul className="grid gap-2.5">
+        <ul className="grid gap-1.5">
           {shows.map((s, i) => (
-            // Name gets the full width; language/format sit underneath so long titles aren't cut off.
-            <li key={i} className="grid grid-cols-[3rem_1fr_auto] items-center gap-x-2 gap-y-0.5 text-sm">
-              <span className="[font-variant-numeric:tabular-nums]">{s.time}</span>
-              <input className="field h-8 min-w-0 text-sm" value={s.filmName} title={s.filmName} onChange={(e) => edit(i, e.target.value)} />
+            <li key={i} className="flex items-center gap-2 text-sm">
+              <span className="w-12 shrink-0 [font-variant-numeric:tabular-nums]">{s.time}</span>
+              <input className="field h-8 min-w-0 flex-1 text-sm" value={s.filmName} onChange={(e) => edit(i, e.target.value)} />
+              <span className="shrink-0 text-ink-3">{[s.language, s.format].filter(Boolean).join(" · ")}</span>
+              {titleFor(s.filmName) && <span className="shrink-0 text-gold" title="On RemPham Ly Box">●</span>}
               <button onClick={() => setShows((all) => all.filter((_, j) => j !== i))} aria-label="Remove" className="text-[#ff8a93]">✕</button>
-              <span className="col-start-2 text-xs text-ink-3">
-                {[s.language, s.format].filter(Boolean).join(" · ")}
-                {titleFor(s.filmName) && <span className="ml-2 text-gold">● On RemPham Ly Box</span>}
-              </span>
             </li>
           ))}
         </ul>
@@ -221,7 +208,7 @@ function ShowtimePaste({ schedule, titles }: { schedule: CinemaSchedule; titles:
         {shows.length ? `Save ${shows.length} showtime${shows.length > 1 ? "s" : ""}` : "Paste a schedule to preview"}
       </button>
       {error && <p className="text-sm text-[#ff8a93]">{error}</p>}
-      <p className="text-xs text-ink-3">Check the preview before saving: fix any film name it read wrong, and remove anything that isn&apos;t a show.</p>
+      <p className="text-xs text-ink-3">Check the preview before saving: fix any film name it read wrong, and remove anything that isn&apos;t a show. ● = film is on RemPham Ly Box.</p>
     </>
   );
 }
