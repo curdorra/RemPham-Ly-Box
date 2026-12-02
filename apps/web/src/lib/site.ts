@@ -11,6 +11,11 @@ export const SITE = {
   email: "info@remphamly.com",
   phone: "" as string, // e.g. "+91 98xxx xxxxx"; the contact page hides it while empty
   address: ["Aizawl, Mizoram", "India"],
+  /**
+   * Pre-launch: the site works for anyone with the link (e.g. Razorpay's reviewer) but asks search engines
+   * not to list it. Set SITE_PRELAUNCH=1 on Vercel; remove it on launch day.
+   */
+  prelaunch: process.env.SITE_PRELAUNCH === "1",
   /** Courts named in the Terms. */
   jurisdiction: "Aizawl, Mizoram",
   /** Shown as "Last updated" on every policy page. */

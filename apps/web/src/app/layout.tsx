@@ -29,6 +29,8 @@ export const metadata: Metadata = {
   description,
   openGraph: { siteName: SITE.name, type: "website", locale: "en_IN", description },
   twitter: { card: "summary_large_image" },
+  // Pre-launch: keep every page out of search results (see SITE.prelaunch).
+  ...(SITE.prelaunch && { robots: { index: false, follow: false } }),
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

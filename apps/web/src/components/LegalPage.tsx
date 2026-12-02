@@ -5,6 +5,7 @@ export const LEGAL_LINKS = [
   { href: "/terms", label: "Terms of Use" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/refunds", label: "Refunds & Cancellations" },
+  { href: "/shipping", label: "Shipping & Delivery" },
   { href: "/contact", label: "Contact Us" },
 ] as const;
 

@@ -38,6 +38,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: u("/snacks"), changeFrequency: "weekly", priority: 0.4 },
     { url: u("/cinema"), changeFrequency: "daily", priority: 0.3 },
     ...titles.map((t) => ({ url: u(`/title/${t.slug}`), changeFrequency: "weekly" as const, priority: 0.9 })),
-    ...["/terms", "/privacy", "/refunds", "/contact"].map((p) => ({ url: u(p), changeFrequency: "yearly" as const, priority: 0.2 })),
+    ...["/terms", "/privacy", "/refunds", "/shipping", "/contact"].map((p) => ({ url: u(p), changeFrequency: "yearly" as const, priority: 0.2 })),
   ];
 }
