@@ -278,6 +278,22 @@ export async function markPaid(orderId: string, providerPaymentId: string, now =
   });
 }
 
+/**
+ * Marks an order refunded once Razorpay has returned the whole payment, which ends its tickets. The
+ * payment id must be the one that paid the order: refunding a duplicate charge leaves the tickets alone.
+ */
+export async function markRefunded(orderId: string, providerPaymentId: string) {
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.order.updateMany({
+      where: { id: orderId, status: "PAID", providerPaymentId },
+      data: { status: "REFUNDED" },
+    });
+    if (!count) return;
+    await tx.ticket.updateMany({ where: { orderId }, data: { seat: null } });
+    await tx.snackOrder.updateMany({ where: { orderId, status: "PLACED" }, data: { status: "CANCELED" } });
+  });
+}
+
 type SnackOrderFull = SnackOrder & { kitchen: Kitchen; lines: SnackOrderLine[] };
 
 export function toSnackOrder(s: SnackOrderFull): SnackOrderDto {
@@ -301,7 +317,7 @@ export const orderInclude = {
   snackOrder: { include: { kitchen: true, lines: true } },
 } as const;
 
-function checkoutFor(order: Order, user: { name: string; email: string }): PaymentCheckout | null {
+function checkoutFor(order: Order & { snackOrder: unknown }, user: { name: string; email: string }): PaymentCheckout | null {
   if (order.status !== "PENDING") return null;
   if (order.provider === "dev") return { provider: "dev" };
   if (!order.providerOrderId) return null;
@@ -312,7 +328,7 @@ function checkoutFor(order: Order, user: { name: string; email: string }): Payme
     amountPaise: order.amountPaise,
     currency: order.currency,
     name: "RemPham Ly Box",
-    description: "Tickets & snacks",
+    description: order.snackOrder ? "Tickets & snacks" : "Film tickets",
     prefill: { name: user.name, email: user.email },
   };
 }

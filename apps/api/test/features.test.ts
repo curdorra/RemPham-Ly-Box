@@ -443,6 +443,25 @@ describe("razorpay", () => {
     expect(paid.status).toBe("PAID");
     expect(paid.providerPaymentId).toBe("pay_123");
     await play(agent, movie.id).expect(200);
+
+    // Refunds: only a full refund of the payment that bought the tickets ends them.
+    const refund = async (paymentId: string, refunded: number) => {
+      const body = JSON.stringify({
+        event: "refund.processed",
+        payload: { payment: { entity: { id: paymentId, order_id: rzpOrderId, amount: movie.pricePaise, amount_refunded: refunded } } },
+      });
+      const s = createHmac("sha256", "whk-test").update(body).digest("hex");
+      await request(hookApp).post("/payments/razorpay/webhook").set("content-type", "application/json").set("x-razorpay-signature", s).send(body).expect(200);
+      return (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status;
+    };
+    expect(await refund("pay_123", movie.pricePaise - 100)).toBe("PAID");
+    expect(await refund("pay_duplicate", movie.pricePaise)).toBe("PAID");
+    await play(agent, movie.id).expect(200);
+    expect(await refund("pay_123", movie.pricePaise)).toBe("REFUNDED");
+    await play(agent, movie.id).expect(402);
+    // A late retry of the original payment event must not bring the ticket back.
+    await request(hookApp).post("/payments/razorpay/webhook").set("content-type", "application/json").set("x-razorpay-signature", sig).send(payload).expect(200);
+    await play(agent, movie.id).expect(402);
     vi.unstubAllEnvs();
   });
 });

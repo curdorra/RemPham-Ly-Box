@@ -84,8 +84,10 @@ npm test                   # resets + seeds the test DB, then runs API integrati
 ### Razorpay
 
 1. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (test mode keys to start).
-2. Add a webhook to `https://<api>/payments/razorpay/webhook` for `payment.captured` and `order.paid`,
-   and set `RAZORPAY_WEBHOOK_SECRET` to its secret.
+2. Add a webhook to `https://<api>/payments/razorpay/webhook` for `payment.captured`, `order.paid` and
+   `refund.processed`, and set `RAZORPAY_WEBHOOK_SECRET` to its secret.
+3. Refunds: issue them in the Razorpay dashboard. A full refund ends the order's tickets through the webhook;
+   a partial one leaves them working.
 
 ## API
 

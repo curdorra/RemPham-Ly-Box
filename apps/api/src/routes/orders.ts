@@ -3,7 +3,7 @@ import { razorpayVerifySchema } from "@ott/shared";
 import { devPayments } from "../config.js";
 import { prisma } from "../lib/db.js";
 import { HttpError, notFound } from "../lib/errors.js";
-import { createOrder, loadOrder, markPaid } from "../lib/orders.js";
+import { createOrder, loadOrder, markPaid, markRefunded } from "../lib/orders.js";
 import { verifyPaymentSignature, verifyWebhookSignature } from "../lib/razorpay.js";
 import { requireAuth } from "../middleware/auth.js";
 
@@ -69,7 +69,7 @@ ordersRouter.post("/:id/razorpay/verify", async (req, res) => {
 interface RazorpayEvent {
   event: string;
   payload: {
-    payment?: { entity: { id: string; order_id: string } };
+    payment?: { entity: { id: string; order_id: string; amount?: number; amount_refunded?: number } };
     order?: { entity: { id: string } };
   };
 }
@@ -77,6 +77,8 @@ interface RazorpayEvent {
 /**
  * Source of truth for payments: covers buyers who close the tab before the
  * checkout callback. Needs the raw body for signature verification.
+ * Refunds are issued in the Razorpay dashboard; a full one ends the order's tickets
+ * here (a partial one leaves them working).
  */
 export const razorpayWebhookHandler = [
   express.raw({ type: "application/json", limit: "1mb" }),
@@ -92,6 +94,13 @@ export const razorpayWebhookHandler = [
       if (razorpayOrderId) {
         const order = await prisma.order.findUnique({ where: { providerOrderId: razorpayOrderId } });
         if (order) await markPaid(order.id, paymentId);
+      }
+    }
+    if (event.event === "refund.processed") {
+      const payment = event.payload.payment?.entity;
+      if (payment?.order_id && payment.amount && (payment.amount_refunded ?? 0) >= payment.amount) {
+        const order = await prisma.order.findUnique({ where: { providerOrderId: payment.order_id } });
+        if (order) await markRefunded(order.id, payment.id);
       }
     }
     res.json({ received: true });
