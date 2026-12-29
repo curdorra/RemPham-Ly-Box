@@ -1,5 +1,6 @@
 import type { Ticket } from "@ott/shared";
 import { formatShowtime } from "@/lib/format";
+import { FEATURES } from "@/lib/site";
 
 /** A deterministic QR-looking pattern from the ticket id (visual only). */
 function QrMark({ seed }: { seed: string }) {
@@ -73,7 +74,7 @@ export function ETicket({ ticket, labels, paidPaise, perfBg }: { ticket: Ticket;
         <div>
           <small className="block text-xs text-[rgba(31,38,41,.6)]">{labels.booking}</small>
           <b className="text-sm tracking-[.08em] text-[#1f2629]">RLB-{ticket.id.slice(-8).toUpperCase()}</b>
-          <small className="mt-1 block text-xs text-[rgba(31,38,41,.6)]">{labels.showAtCinema}</small>
+          {FEATURES.snacks && <small className="mt-1 block text-xs text-[rgba(31,38,41,.6)]">{labels.showAtCinema}</small>}
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ export const SITE = {
   /** Courts named in the Terms. */
   jurisdiction: "Aizawl, Mizoram",
   /** Shown as "Last updated" on every policy page. */
-  policiesUpdated: "2 December 2026",
+  policiesUpdated: "29 December 2026",
 } as const;
 
 /**

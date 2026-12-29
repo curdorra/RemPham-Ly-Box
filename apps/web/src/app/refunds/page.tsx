@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, Mail } from "@/components/LegalPage";
-import { SITE } from "@/lib/site";
+import { FEATURES, SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Refunds & Cancellations" };
 
@@ -15,9 +15,11 @@ export default function RefundsPage() {
         <li><strong>Charged, but no ticket.</strong> If your payment went through but no ticket was issued, we refund it automatically. If you do not see the ticket or the refund within 24 hours, write to us.</li>
         <li><strong>Charged twice.</strong> Duplicate payments for the same order are refunded in full.</li>
         <li><strong>The film would not play.</strong> If a fault on our side stopped you watching, and we cannot fix it within your viewing window, we refund the ticket or give you a fresh one, as you prefer.</li>
-        <li><strong>Opening night cancelled or moved.</strong> If we cancel or move a premiere, you can keep the ticket for the new time or on-demand viewing, or ask for a refund.</li>
+        {FEATURES.openingNights && (
+          <li><strong>Opening night cancelled or moved.</strong> If we cancel or move a premiere, you can keep the ticket for the new time or on-demand viewing, or ask for a refund.</li>
+        )}
         <li><strong>Film withdrawn.</strong> If a film is removed from the catalogue before you start watching it, we refund the ticket.</li>
-        <li><strong>Changed your mind.</strong> A ticket that has never been played and was bought within the last 7 days can be refunded on request. This does not apply to opening night tickets once the premiere has started, or to gift codes that have been redeemed.</li>
+        <li><strong>Changed your mind.</strong> A ticket that has never been played and was bought within the last 7 days can be refunded on request. This does not apply to {FEATURES.openingNights && "opening night tickets once the premiere has started, or to "}gift codes that have been redeemed.</li>
       </ul>
 
       <h2>Film tickets: when we cannot refund</h2>
@@ -28,13 +30,17 @@ export default function RefundsPage() {
         <li>for accounts closed for breaking our <a href="/terms">Terms of Use</a>.</li>
       </ul>
 
-      <h2>Snack orders</h2>
-      <ul>
-        <li><strong>Cancelling:</strong> you can cancel for a full refund until the kitchen accepts the order. After that, food is being prepared and the order cannot be cancelled.</li>
-        <li><strong>Missing, wrong or spoiled items:</strong> tell us within 24 hours of delivery, with a photo if you can. We refund those items.</li>
-        <li><strong>Not delivered:</strong> if an order never arrives, we refund it in full.</li>
-        <li>If an order with both tickets and snacks is refunded, each part follows its own rule above.</li>
-      </ul>
+      {FEATURES.snacks && (
+        <>
+          <h2>Snack orders</h2>
+          <ul>
+            <li><strong>Cancelling:</strong> you can cancel for a full refund until the kitchen accepts the order. After that, food is being prepared and the order cannot be cancelled.</li>
+            <li><strong>Missing, wrong or spoiled items:</strong> tell us within 24 hours of delivery, with a photo if you can. We refund those items.</li>
+            <li><strong>Not delivered:</strong> if an order never arrives, we refund it in full.</li>
+            <li>If an order with both tickets and snacks is refunded, each part follows its own rule above.</li>
+          </ul>
+        </>
+      )}
 
       <h2>How refunds are paid</h2>
       <p>

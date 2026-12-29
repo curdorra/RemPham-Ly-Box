@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { LegalPage, Mail } from "@/components/LegalPage";
-import { SITE } from "@/lib/site";
+import { FEATURES, SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Contact Us" };
 
 export default function ContactPage() {
   return (
-    <LegalPage title="Contact Us" intro="Trouble with a film, a ticket, a payment or a snack order? Write to us and a person will answer." updated={false}>
+    <LegalPage title="Contact Us" intro={`Trouble with a film, a ticket${FEATURES.snacks ? ", a payment or a snack order" : " or a payment"}? Write to us and a person will answer.`} updated={false}>
       <h2>Email</h2>
       <p>
         <Mail />

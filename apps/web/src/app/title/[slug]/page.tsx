@@ -32,14 +32,17 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
   const [title, me, t] = await Promise.all([loadTitle(slug), getMe().catch(() => null), getT()]);
   const [similar, screenings, cinema, tickets] = await Promise.all([
     getSimilar(slug).catch((): TitleSummary[] => []),
-    FEATURES.openingNights ? getScreenings().catch((): ScreeningSummary[] => []) : ([] as ScreeningSummary[]),
+    getScreenings().catch((): ScreeningSummary[] => []),
     getCinema(7).catch(() => null),
     me ? getTickets().catch(() => []) : [],
   ]);
   const mine = tickets.filter((x) => x.title.id === title.id && !x.isGiftForOthers);
   const playable = mine.some((x) => ["READY", "ACTIVE", "LIVE"].includes(x.state));
-  const opening = screenings.find((s) => s.title.id === title.id && s.state !== "ENDED");
+  const nextNight = screenings.find((s) => s.title.id === title.id && s.state !== "ENDED");
+  const opening = FEATURES.openingNights ? nextNight : undefined;
   const upcomingOnly = opening?.state === "UPCOMING" && !playable;
+  // The API sells nothing but opening-night seats until the premiere, so with that page off there is nothing to book yet.
+  const opensAt = !FEATURES.openingNights && nextNight?.state === "UPCOMING" ? nextNight.startsAt : undefined;
   const bigScreen = cinema?.days.flatMap((d) => d.showtimes.filter((s) => s.title?.id === title.id).map((s) => ({ ...s, bookingUrl: d.bookingUrl }))) ?? [];
 
   const meta = [
@@ -85,6 +88,7 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
                 inMyList={title.inMyList}
                 myRating={title.myRating}
                 openingId={upcomingOnly ? opening!.id : undefined}
+                opensAt={opensAt}
               />
             </Suspense>
           </div>

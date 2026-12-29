@@ -86,9 +86,9 @@ export function ShowtimeEditor({ schedule, titles }: { schedule: CinemaSchedule;
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
-      <div className="panel grid content-start gap-3 p-5">
-        <div className="flex gap-2">
+    <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
+      <div className="panel grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 p-5">
+        <div className="flex flex-wrap gap-2">
           <button className={`btn btn-sm ${mode === "paste" ? "btn-red" : "btn-ghost"}`} onClick={() => setMode("paste")}>Paste from BookMyShow</button>
           <button className={`btn btn-sm ${mode === "manual" ? "btn-red" : "btn-ghost"}`} onClick={() => setMode("manual")}>Add by hand</button>
         </div>
@@ -176,8 +176,8 @@ function ShowtimePaste({ schedule, titles }: { schedule: CinemaSchedule; titles:
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <input className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      <div className="flex flex-wrap items-center gap-3">
+        <input className="field min-w-0 flex-1" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         {day && <a href={day.bookingUrl} target="_blank" rel="noreferrer" className="shrink-0 text-sm text-gold">Open on BookMyShow ↗</a>}
       </div>
       <textarea

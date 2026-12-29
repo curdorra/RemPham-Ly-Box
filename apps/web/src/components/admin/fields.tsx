@@ -27,10 +27,19 @@ export function FormError({ error }: { error: string | null }) {
   return error ? <p role="alert" className="text-sm text-[#ff8a93]">{error}</p> : null;
 }
 
+/** "posterUrl" → "Poster", "rentalHours" → "Rental hours". */
+const fieldName = (path: string) => {
+  const words = path.replace(/Url$/, "").replace(/([A-Z])/g, (c) => ` ${c.toLowerCase()}`);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 /** Turns an API error into one readable line, including the first field problem. */
 export function errorText(e: unknown, fallback = "Could not save") {
   if (!(e instanceof ClientApiError)) return fallback;
-  const issue = Array.isArray(e.details) ? (e.details[0] as { path?: (string | number)[]; message?: string } | undefined) : undefined;
+  const issue = Array.isArray(e.details) ? (e.details[0] as { path?: (string | number)[]; message?: string; code?: string; origin?: string; minimum?: number } | undefined) : undefined;
+  if (issue?.code === "too_small" && issue.origin === "string" && issue.minimum === 1 && issue.path?.length) {
+    return `${fieldName(String(issue.path.at(-1)))} is missing`;
+  }
   return issue?.message ? `${issue.path?.join(".") ?? ""}: ${issue.message}`.replace(/^: /, "") : e.message;
 }
 
@@ -69,12 +78,12 @@ export function ImageField({
   };
 
   return (
-    <div className="flex gap-4">
+    <div className="flex flex-wrap gap-4">
       <div className={`${ASPECT[kind]} shrink-0 overflow-hidden rounded-md bg-s2 shadow-[0_0_0_1px_var(--line)]`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {value && <img src={value} alt="" className="size-full object-cover" />}
       </div>
-      <div className="grid min-w-0 flex-1 content-start gap-2">
+      <div className="grid min-w-40 flex-1 content-start gap-2">
         <Field label={label} hint={hint}>
           <input className="field" value={value} placeholder="https://… or upload" onChange={(e) => onChange(e.target.value)} />
         </Field>
