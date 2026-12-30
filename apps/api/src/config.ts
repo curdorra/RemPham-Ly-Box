@@ -33,7 +33,9 @@ if (!parsed.success) {
 }
 
 export const config = parsed.data;
-export const isProd = config.NODE_ENV === "production";
+/** Anything deployed to Vercel counts, so a missing NODE_ENV can't switch on test payments there. */
+export const isProd =
+  config.NODE_ENV === "production" || ["production", "preview"].includes(process.env.VERCEL_ENV ?? "");
 
 /** Without Razorpay keys (outside production) orders can be confirmed instantly. */
 export const devPayments = !config.RAZORPAY_KEY_ID && !isProd;

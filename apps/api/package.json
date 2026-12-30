@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc -p tsconfig.build.json",
+    "vercel-build": "npm --prefix ../.. run build -w @ott/shared && npm run build && if [ \"$VERCEL_ENV\" = production ]; then prisma migrate deploy; fi",
     "start": "node dist/server.js",
     "film-worker": "tsx src/film-worker.ts",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
@@ -25,6 +26,7 @@
     "@ott/shared": "*",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.1",
+    "@vercel/functions": "^4.0.9",
     "bcryptjs": "^3.0.2",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",

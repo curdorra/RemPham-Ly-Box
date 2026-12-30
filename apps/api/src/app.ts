@@ -3,6 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import { errorHandler, notFoundHandler } from "./lib/errors.js";
 import { LOCAL_UPLOAD_DIR } from "./lib/media.js";
+import { publishOnVisit } from "./lib/publishing.js";
 import { optionalAuth } from "./middleware/auth.js";
 import { authRouter } from "./routes/auth.js";
 import { adminRouter } from "./routes/admin.js";
@@ -34,6 +35,7 @@ export function createApp() {
   app.get("/health", (_req, res) => {
     res.json({ ok: true });
   });
+  app.use(publishOnVisit);
   app.use("/auth", authRouter);
   app.use("/catalog", catalogRouter);
   app.use("/search", searchRouter);

@@ -8,7 +8,8 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    // Migrations need a session connection; on Vercel DATABASE_URL is Supabase's transaction pooler.
+    url: process.env.DIRECT_URL || env("DATABASE_URL"),
     // Local `prisma dev` servers run a single database, so migrate needs the
     // separate shadow server they provide.
     ...(process.env.SHADOW_DATABASE_URL && { shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL }),

@@ -25,6 +25,40 @@
    Without them, uploading in production says so and staff can paste image URLs instead.
 6. Make yourself staff: `DATABASE_URL=<supabase url> npm run make-admin -w @ott/api -- you@email.com`.
 
+## Moving the API from Render to Vercel
+The API runs on either host from the same code. On Vercel it is a **second project** from this repo
+(`apps/api/vercel.json`, entry `apps/api/app.js`). Keep Render running until step 5 passes.
+1. **Vercel → Add New → Project** → this repo again. Name `rempham-api`, root directory `apps/api`.
+   Add the variables below **before** the first deploy, for Production only. That deploy goes live at its own
+   address and applies pending migrations; the website keeps using Render until step 4.
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Supabase **Transaction pooler** (port 6543), `?sslmode=require` on the end |
+   | `DIRECT_URL` | Supabase **Session pooler** (port 5432), the same URL Render uses today. For migrations |
+   | `DATABASE_POOL_MAX` | `3` |
+   | `WEB_ORIGIN`, `JWT_SECRET`, `RAZORPAY_*`, `R2_*`, `MEDIA_BASE_URL`, `CDN_SIGNING_KEY`, `CONTENT_KEY_SECRET` | Copy each from Render **unchanged**. A new `JWT_SECRET` signs everyone out; a new `CONTENT_KEY_SECRET` breaks encrypted films |
+
+   Don't set `NODE_ENV`; Vercel does, and setting it by hand skips packages the build needs.
+2. **Settings → Git**: production branch the same as the website project's.
+3. Check `https://<api>.vercel.app/health` and `/catalog/home`. Both must answer without a Vercel login;
+   if one asks for it, fix that under Settings → Deployment Protection.
+4. **Website project**: set `API_URL` to `https://<api>.vercel.app` (no slash at the end) and **redeploy**.
+   The address is fixed at build time, so changing the variable alone does nothing.
+5. Check: sign in, open a film, play it, save something in `/admin`.
+6. **Razorpay** (when set up): webhook URL `https://<api>.vercel.app/payments/razorpay/webhook`.
+7. After a few good days, suspend `rempham-api` on Render.
+
+To go back: set `API_URL` to the Render address and redeploy the website.
+
+What differs on Vercel:
+- Films **uploaded in the admin page** still need `rempham-film-worker` on Render (or another server); without it
+  they stay on "Waiting". `publish-film` on your own computer needs no server.
+- The film worker copies its settings from Render's `rempham-api`, so keep that service (suspended is fine)
+  or enter the values on the worker before deleting it.
+- Scheduled films go live on the first visit after their time, checked at most once a minute.
+- After a staff edit, search and recommendations can show the old version for up to a minute.
+
 ## Uploading films from the admin page
 Staff can upload a film on its admin page ("Film video"). The browser sends the file in parts straight
 to R2 (under `incoming/`); the **film worker** (`rempham-film-worker` in `render.yaml`, a paid Render
